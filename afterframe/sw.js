@@ -1,4 +1,4 @@
-const CACHE = "afterframe-v5";
+const CACHE = "afterframe-v7-releases";
 const FILES = ["./","./index.html","./styles.css","./catalogue.js","./app.js","./manifest.webmanifest","./assets/icon-192.png","./assets/icon-512.png","./assets/hero.webp","./assets/popularity.webp","./assets/gilded.webp","./assets/gilded-portrait.webp","./assets/eighteenth.webp","./assets/apartment.webp","./assets/cast.webp","./assets/intro-vertical.mp4","./assets/intro-landscape.mp4"];
 const SCOPE = new URL(self.registration.scope);
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));

@@ -1,10 +1,10 @@
-# AFTERFRAME — Streaming web app (V5 streaming discovery upgrade)
+# AFTERFRAME — Streaming web app (V6 launch update)
 
 A static, responsive app using HTML, CSS, JavaScript and official YouTube embeds. No API key, database, paid server, build process or npm installation is required.
 
 ## Update the existing AFTERFRAME site (recommended)
 
-The live project is already published from the main branch of the AfterFrame repository, with the app files inside its `afterframe/` directory. Open that directory in GitHub first. Extract the small V5 GitHub update ZIP and upload its contents **into that existing directory** using Add file → Upload files. Commit the changes. The new files replace the old versions; keep the existing assets folder. GitHub Pages redeploys on commit. Open the existing website and refresh after the build succeeds.
+The live project is already published from the main branch of the AfterFrame repository, with the app files inside its `afterframe/` directory. Open that directory in GitHub first. Extract the small V7 GitHub update ZIP and upload its contents **into that existing directory** using Add file → Upload files. Commit the changes. The new files replace the old versions; keep the existing assets folder. GitHub Pages redeploys on commit. Your linked Netlify project should also deploy automatically from main. The official public address is https://watchafterframe.netlify.app/; retain GitHub Pages as a backup. Check the latest deployment on Netlify and GitHub Actions. Open the existing website and refresh after the build succeeds.
 
 The update includes `index.html`, `app.js`, `catalogue.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, and this README. For a brand-new repository, upload the full package including its assets.
 
@@ -31,7 +31,7 @@ The two initial public YouTube uploads were retrieved from the connected AfterFr
 
 ## Release calendar
 
-Edit the `upcoming` array near the top of `catalogue.js`. Keep `date: null` until a date is confirmed; set it to an actual ISO date such as `"2027-01-15"` only when officially announced. Remove the upcoming entry after the corresponding episode is added to the public catalogue. The calendar lists published uploads using their actual dates (Eastern time) and does not automatically retrieve new uploads.
+Edit the `upcoming` array near the top of `catalogue.js`. The confirmed schedule is Gilded Lies Episode 3 and The Eighteenth Record premiere on December 28, 2026, and the next episode of The Popularity Game on December 30, 2026 (all Eastern time). Keep `date: null` until a date is confirmed; set an ISO date such as `"2027-01-15"` only when officially announced. The app sorts confirmed dates chronologically, displays Tomorrow / Scheduled today, and flags past dates whose public video links are still pending. The status uses Toronto local time, including daylight saving, and updates on the open home/schedule pages. Once the corresponding episode number is added to the public catalogue, its scheduled card automatically disappears and the episode appears in the published release history. Dates alone never make an unverified video playable. Add the real public YouTube video ID in the relevant show's episodes list once it goes live, then commit to main. The site does not yet automatically retrieve new uploads.
 
 ## Local preview
 
@@ -46,11 +46,27 @@ You can open `index.html` directly in a web browser to preview the catalogue. Em
 - Separate AFTERFRAME Originals and Plot Twist Studios collections, published release history and TBA upcoming schedule.
 - Subtle page/card transitions respect reduced-motion preferences.
 - Prominent install button uses the browser's PWA installation prompt when available and shows manual installation instructions otherwise.
-- My List and recently opened episodes are stored locally on each device. No accounts, synced watch history, or individual viewing analytics.
+- My List, recently opened episodes, saved playback position and completion are stored locally on each browser/origin. Continue Watching displays a real progress bar when the YouTube IFrame Player API reports playback; users can resume or clear history from My List. A separate Up Next panel highlights the next available episode after completion; playback starts only on a viewer action. No accounts, synced watch history or operator analytics.
 - Episode switching uses previous/next controls. On touch devices, swipe vertically over the episode controls to change episodes. YouTube keeps its own native player and gestures.
 - Install from Chrome/Edge when available; on iPhone/iPad use Safari's Share → Add to Home Screen. The service worker caches the app and artwork for offline browsing. Video playback still requires Internet access.
 - GitHub Pages hosts the static app; YouTube streams the videos with its own availability, ads and embedding rules. The no-cookie embed loads only when a viewer presses Play; YouTube may still process viewer information.
 - No direct video uploads, payments, login, or server-side storage.
-- If you make substantial changes to the offline assets later, update CACHE in sw.js to a new version (e.g., afterframe-v6).
+- If you make substantial changes to the offline assets later, update CACHE in sw.js to a new version (e.g., afterframe-v7).
 
 Official GitHub Pages setup documentation: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+
+
+## V6 launch features
+
+- Continue Watching saves verified position and completed status locally as the embedded player reports progress. Reloading or returning on the same browser and host preserves progress. Browsers may block the API, embeds or autoplay; the official YouTube link remains available.
+- Up Next offers the next released episode on a button; no auto-advance without a viewer action. New Episode labels apply to confirmed publication dates within the last 14 days. Featured Now is an editorial selection, not a claim about viewer popularity or platform analytics.
+- Share links use the official Netlify address and deep link to the selected episode or series. Browser share and copy options vary by device.
+- Feedback & Privacy links to official studio YouTube channels; no personal information is collected by an AFTERFRAME feedback form. YouTube comments may be public.
+- Configure an official trailer only after the public YouTube upload: add `trailers: [{number:"trailer-1",title:"Official trailer",youtubeId:"VIDEO_ID_HERE",duration:"0:24"}]` to a series, using the actual 11-character video ID. A Trailers shelf appears when valid trailers are available. The separate app launch trailer is ready to publish on YouTube; once published, set `appTrailer: {youtubeId:"VIDEO_ID_HERE"}` in catalogue.js to show it on the home page. The MP4 is not bundled into the app to avoid duplicate video hosting and unnecessary bandwidth.
+
+## Before public launch
+
+- Confirm https://watchafterframe.netlify.app/ is publicly accessible in a private browser window.
+- On a phone and desktop, test the opening animation, episode playback, progress saving and resume, next episode, share links, schedule and app installation. If an embed is blocked, use the official YouTube link.
+- Confirm Westbridge High is correct, Gilded Lies remains credited to Plot Twist Studios, and unannounced release dates remain TBA. Add only public episode and trailer links you have permission to feature.
+- Verify the Netlify free usage allowance and keep GitHub Pages available as a backup. Watch history on the old GitHub Pages address does not transfer to the new Netlify address.
