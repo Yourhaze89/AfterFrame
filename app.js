@@ -25,10 +25,28 @@
   const latest=sorted(series.flatMap(s=>episodes(s).map(e=>({s,e}))));
   const feedItems=sorted(series.flatMap(s=>[...episodes(s),...extras(s)].map(e=>({s,e}))));
   const trailerItems=series.flatMap(s=>trailers(s).map(e=>({s,e})));
-  const releases=upcoming.filter(u=>lookup(u.seriesId));
+  const releases=upcoming.filter(u=>{
+    const s=lookup(u.seriesId);return s&&(u.number==null||!episodes(s).some(e=>String(e.number)===String(u.number)));
+  }).sort((a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99"));
   const groupNames=[...new Set(series.map(studio))];
   const dateFormat=new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",year:"numeric",timeZone:"America/Toronto"});
   const dateText=value=>{if(!value)return "Date to be announced";const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+"T17:00:00Z":value);return isNaN(d)?"Date to be announced":dateFormat.format(d)};
+  // Calculate the local calendar date in Toronto, independent of the viewer's device zone.
+  const easternKey=new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"America/Toronto"});
+  function dayKey(d=new Date()){
+    const parts=Object.fromEntries(easternKey.formatToParts(d).map(p=>[p.type,p.value]));
+    return parts.year+"-"+parts.month+"-"+parts.day;
+  }
+  function releaseStatus(u,now=new Date()){
+    if(!u.date)return {text:"Date to be announced",kind:"tba"};
+    const today=dayKey(now), tomorrow=new Date(today+"T12:00:00Z");
+    tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
+    const nextDay=tomorrow.toISOString().slice(0,10);
+    if(u.date===today)return {text:"Scheduled today",kind:"today"};
+    if(u.date===nextDay)return {text:"Tomorrow",kind:"soon"};
+    if(u.date<today)return {text:"Check YouTube for availability",kind:"pending"};
+    return {text:"Upcoming",kind:"future"};
+  }
   const imageFor=(s,e)=>s.id==="popularity-game"&&e.number===2?"assets/cast.webp":s.card;
   let saved=new Set(Array.isArray(read("af.saved.v1",[]))?read("af.saved.v1",[]):[]);
   let recent=read("af.recent.v1",[]);if(!Array.isArray(recent))recent=[];
@@ -122,7 +140,8 @@
   }
   function scheduleCard(u){
     const s=lookup(u.seriesId);
-    return '<a class="release-card" href="'+seriesLink(s)+'"><img src="'+safe(s.card)+'" alt="" loading="lazy"><div><div class="studio-label">'+safe(studio(s))+' Original</div><h3>'+safe(s.title)+'</h3><p>'+safe(u.title)+'</p><span class="release-date">'+safe(dateText(u.date))+'</span></div><span class="release-arrow" aria-hidden="true">›</span></a>';
+    const status=releaseStatus(u),today=status.kind==="today",pending=status.kind==="pending";
+    return '<a class="release-card '+(today?'release-card-today':'')+'" href="'+seriesLink(s)+'"><img src="'+safe(s.card)+'" alt="" loading="lazy"><div><div class="studio-label">'+safe(studio(s))+' Original</div><h3>'+safe(s.title)+'</h3><p>'+safe(u.title)+'</p><div class="release-badges"><span class="release-date">'+safe(dateText(u.date))+'</span>'+(u.date?'<span class="release-status '+status.kind+'" data-release-date="'+safe(u.date)+'">'+safe(status.text)+'</span>':'')+'</div>'+((today||pending)?'<span class="release-availability">Episode link pending · check studio channel</span>':'')+'</div><span class="release-arrow" aria-hidden="true">›</span></a>';
   }
   function home(){
     let rec=recentItems().filter(({s,e})=>!recordFor(s,e));
@@ -258,7 +277,7 @@
     }
   }
   function schedule(){
-    return '<div class="content"><div class="page-intro"><h1>Release schedule</h1><p>See published episodes and upcoming releases. Upcoming dates appear once announced.</p></div>'+section("Coming soon",'<div class="release-grid">'+releases.map(scheduleCard).join("")+'</div>')+
+    return '<div class="content"><div class="page-intro"><h1>Release schedule</h1><p>Dates follow official YouTube releases in Eastern time. Episodes appear here after their public links are confirmed.</p></div>'+section("Coming soon",'<div class="release-grid">'+releases.map(scheduleCard).join("")+'</div>')+
       section("Recently released",'<div class="release-history">'+feedItems.map(({s,e})=>'<a class="history-row" href="'+watchLink(s,e)+'"><div class="history-date">'+safe(dateText(e.publishedAt))+'</div><img src="'+safe(imageFor(s,e))+'" alt=""><div><span class="studio-label">'+safe(studio(s))+' · '+safe(label(e))+'</span><h3>'+safe(s.title)+'</h3><p>'+safe(e.title)+'</p></div><span class="history-watch">Watch ▶</span></a>').join("")+'</div>')+'</div>';
   }
   function feedback(){
@@ -362,6 +381,13 @@
   main.addEventListener("touchstart",e=>{touchStart=e.target.closest(".watch-controls")&&e.touches.length===1?e.touches[0].clientY:null},{passive:true});
   main.addEventListener("touchend",e=>{if(touchStart===null)return;const delta=e.changedTouches[0].clientY-touchStart;touchStart=null;if(Math.abs(delta)>65){const btn=main.querySelector(delta<0?".watch-controls button:last-child":".watch-controls button:first-child");if(btn?.dataset.destination)location.hash=btn.dataset.destination}},{passive:true});
   document.addEventListener("keydown",e=>{if(!feedViewport||searchDialog.open||installDialog?.open||e.target?.matches?.("input,textarea,button,a,iframe"))return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();jumpFeed(activeFeed+(e.key==="ArrowDown"?1:-1))}});
+  let renderedDate=dayKey();
+  function refreshReleaseDay(){
+    const today=dayKey();if(today===renderedDate)return;renderedDate=today;
+    if(!location.hash||location.hash==="#home"||location.hash==="#schedule")route(true);
+  }
+  setInterval(refreshReleaseDay,60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshReleaseDay()});
   window.addEventListener("hashchange",()=>route());
   window.addEventListener("pagehide",()=>{if(tracking&&!tracking.ended)capture(tracking)});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&tracking&&!tracking.ended)capture(tracking)});

@@ -4,7 +4,7 @@ A static, responsive app using HTML, CSS, JavaScript and official YouTube embeds
 
 ## Update the existing AFTERFRAME site (recommended)
 
-The live project is already published from the main branch of the AfterFrame repository, with the app files inside its `afterframe/` directory. Open that directory in GitHub first. Extract the small V6 GitHub update ZIP and upload its contents **into that existing directory** using Add file → Upload files. Commit the changes. The new files replace the old versions; keep the existing assets folder. GitHub Pages redeploys on commit. Your linked Netlify project should also deploy automatically from main. The official public address is https://watchafterframe.netlify.app/; retain GitHub Pages as a backup. Check the latest deployment on Netlify and GitHub Actions. Open the existing website and refresh after the build succeeds.
+The live project is already published from the main branch of the AfterFrame repository, with the app files inside its `afterframe/` directory. Open that directory in GitHub first. Extract the small V7 GitHub update ZIP and upload its contents **into that existing directory** using Add file → Upload files. Commit the changes. The new files replace the old versions; keep the existing assets folder. GitHub Pages redeploys on commit. Your linked Netlify project should also deploy automatically from main. The official public address is https://watchafterframe.netlify.app/; retain GitHub Pages as a backup. Check the latest deployment on Netlify and GitHub Actions. Open the existing website and refresh after the build succeeds.
 
 The update includes `index.html`, `app.js`, `catalogue.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, and this README. For a brand-new repository, upload the full package including its assets.
 
@@ -31,7 +31,7 @@ The two initial public YouTube uploads were retrieved from the connected AfterFr
 
 ## Release calendar
 
-Edit the `upcoming` array near the top of `catalogue.js`. Keep `date: null` until a date is confirmed; set it to an actual ISO date such as `"2027-01-15"` only when officially announced. Remove the upcoming entry after the corresponding episode is added to the public catalogue. The calendar lists published uploads using their actual dates (Eastern time) and does not automatically retrieve new uploads.
+Edit the `upcoming` array near the top of `catalogue.js`. The confirmed schedule is Gilded Lies Episode 3 and The Eighteenth Record premiere on December 28, 2026, and the next episode of The Popularity Game on December 30, 2026 (all Eastern time). Keep `date: null` until a date is confirmed; set an ISO date such as `"2027-01-15"` only when officially announced. The app sorts confirmed dates chronologically, displays Tomorrow / Scheduled today, and flags past dates whose public video links are still pending. The status uses Toronto local time, including daylight saving, and updates on the open home/schedule pages. Once the corresponding episode number is added to the public catalogue, its scheduled card automatically disappears and the episode appears in the published release history. Dates alone never make an unverified video playable. Add the real public YouTube video ID in the relevant show's episodes list once it goes live, then commit to main. The site does not yet automatically retrieve new uploads.
 
 ## Local preview
 

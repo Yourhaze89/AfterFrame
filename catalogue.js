@@ -6,11 +6,11 @@ window.AFTERFRAME = {
   appTrailer: null,
   channel: "https://www.youtube.com/@afterframeoriginal",
   // Add confirmed ISO dates (YYYY-MM-DD) when announced. null displays "Date to be announced".
-  // Remove an entry when corresponding public episodes are added below.
+  // Set episode number for confirmed releases; the schedule hides entries once the matching public episode is added below.
   upcoming: [
-    { seriesId: "popularity-game", title: "Next episode", date: null },
-    { seriesId: "gilded-lies", title: "Episode 3: The Other Woman", date: null },
-    { seriesId: "eighteenth-record", title: "Series premiere", date: null },
+    { seriesId: "gilded-lies", number: 3, title: "Episode 3: The Other Woman", date: "2026-12-28" },
+    { seriesId: "eighteenth-record", number: 1, title: "Series premiere", date: "2026-12-28" },
+    { seriesId: "popularity-game", number: 3, title: "Next episode", date: "2026-12-30" },
     { seriesId: "apartment-407", title: "Streaming release", date: null }
   ],
   // Optional: add trailers: [{number:"trailer-1",title:"Official trailer",youtubeId:"VALID_VIDEO_ID",duration:"0:30"}] to a series.
