@@ -1,0 +1,54 @@
+name: AFTERFRAME YouTube Sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+
+permissions: {}
+concurrency:
+  group: afterframe-episode-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check public YouTube uploads and publish episode feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=afterframe-episode-feed
+          before="$RUNNER_TEMP/episodes-before.json"
+          next="$RUNNER_TEMP/episodes-next.json"
+          work="$RUNNER_TEMP/episode-feed-worktree"
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$branch"
+            base=$(git rev-parse FETCH_HEAD)
+            git show "$base:episodes.json" > "$before"
+            exists=yes
+          else
+            rc=$?
+            if [ "$rc" -ne 2 ]; then exit "$rc"; fi
+            printf '{"schemaVersion":1,"episodes":[]}\n' > "$before"
+            exists=no
+          fi
+          python3 afterframe/sync_youtube.py --previous "$before" --output "$next"
+          if [ "$exists" = yes ] && cmp -s "$before" "$next"; then
+            echo "No episode changes. No commit or production deploy needed."
+            exit 0
+          fi
+          if [ "$exists" = yes ]; then
+            git worktree add --detach "$work" "$base"
+          else
+            git worktree add --detach "$work" HEAD
+            git -C "$work" switch --orphan "$branch"
+          fi
+          cp "$next" "$work/episodes.json"
+          git -C "$work" add episodes.json
+          git -C "$work" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync public AFTERFRAME episodes'
+          git -C "$work" push origin "HEAD:refs/heads/$branch"
