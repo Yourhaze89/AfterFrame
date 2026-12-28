@@ -1,6 +1,6 @@
-(() => {
+(async () => {
   "use strict";
-  const {series,channel,upcoming=[],appTrailer=null,publicUrl="https://watchafterframe.netlify.app/"}=window.AFTERFRAME;
+  const {series,channel,upcoming=[],appTrailer=null,episodeFeed="",syncExcludedVideoIds=[],publicUrl="https://watchafterframe.netlify.app/"}=window.AFTERFRAME;
   const $=q=>document.querySelector(q), main=$("#main"), searchDialog=$("#searchDialog"), search=$("#searchInput"), installDialog=$("#installDialog");
   const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -22,12 +22,53 @@
   const feedLink=(s,e)=>"#feed/"+s.id+"/"+e.number;
   const videoKey=(s,e)=>s.id+"/"+e.number;
   const sorted=items=>items.sort((a,b)=>String(b.e.publishedAt||"").localeCompare(String(a.e.publishedAt||"")));
-  const latest=sorted(series.flatMap(s=>episodes(s).map(e=>({s,e}))));
-  const feedItems=sorted(series.flatMap(s=>[...episodes(s),...extras(s)].map(e=>({s,e}))));
-  const trailerItems=series.flatMap(s=>trailers(s).map(e=>({s,e})));
-  const releases=upcoming.filter(u=>{
-    const s=lookup(u.seriesId);return s&&(u.number==null||!episodes(s).some(e=>String(e.number)===String(u.number)));
-  }).sort((a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99"));
+  // The manual catalogue always wins over automatic imports.
+  const manualEpisodes=new Map(series.map(s=>[s.id,[...(s.episodes||[])]]));
+  const snapshotKey="af.public-episode-feed.v1";
+  let latest=[],feedItems=[],trailerItems=[],releases=[],snapshotSignature="";
+  function collections(){
+    latest=sorted(series.flatMap(s=>episodes(s).map(e=>({s,e}))));
+    feedItems=sorted(series.flatMap(s=>[...episodes(s),...extras(s)].map(e=>({s,e}))));
+    trailerItems=series.flatMap(s=>trailers(s).map(e=>({s,e})));
+    releases=upcoming.filter(u=>{
+      const s=lookup(u.seriesId);return s&&(u.number==null||!episodes(s).some(e=>String(e.number)===String(u.number)));
+    }).sort((a,b)=>(a.date||"9999-99-99").localeCompare(b.date||"9999-99-99"));
+  }
+  function mergeSnapshot(snapshot){
+    if(snapshot?.schemaVersion!==1||!Array.isArray(snapshot.episodes)||snapshot.episodes.length>1500)return false;
+    const signature=JSON.stringify(snapshot);
+    if(signature===snapshotSignature)return false;
+    const used=new Set(syncExcludedVideoIds);
+    if(valid(appTrailer))used.add(appTrailer.youtubeId);
+    for(const s of series){
+      s.episodes=[...manualEpisodes.get(s.id)];
+      for(const e of [...s.episodes,...extras(s),...trailers(s)])if(valid(e))used.add(e.youtubeId);
+    }
+    for(const e of snapshot.episodes){
+      const s=lookup(e?.seriesId),date=Date.parse(e?.publishedAt||"");
+      if(!s||!valid(e)||used.has(e.youtubeId)||!Number.isInteger(e.number)||e.number<1||e.number>999||typeof e.title!=="string"||!e.title.trim()||!Number.isFinite(date)||date>Date.now())continue;
+      if(s.episodes.some(v=>String(v.number)===String(e.number)))continue;
+      s.episodes.push({number:e.number,title:e.title.slice(0,220),synopsis:"Watch the episode from the official studio channel.",youtubeId:e.youtubeId,duration:"",publishedAt:new Date(date).toISOString()});
+      used.add(e.youtubeId);
+    }
+    for(const s of series)s.episodes.sort((a,b)=>Number(a.number)-Number(b.number));
+    snapshotSignature=signature;collections();return true;
+  }
+  async function loadSnapshot(){
+    if(!episodeFeed||location.protocol==="file:")return null;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+    try{
+      const res=await fetch(episodeFeed,{cache:"no-cache",signal:controller.signal,credentials:"omit"});
+      if(!res.ok)return null;const src=await res.text();if(src.length>512000)return null;
+      const data=JSON.parse(src);
+      if(data?.schemaVersion!==1||!Array.isArray(data.episodes)||data.episodes.length>1500)return null;
+      write(snapshotKey,data);return data;
+    }catch{return null}finally{clearTimeout(timer)}
+  }
+  collections();
+  mergeSnapshot(read(snapshotKey,null));
+  // Resolve deep links into newly released episodes on startup, using a short timeout.
+  mergeSnapshot(await loadSnapshot());
   const groupNames=[...new Set(series.map(studio))];
   const dateFormat=new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",year:"numeric",timeZone:"America/Toronto"});
   const dateText=value=>{if(!value)return "Date to be announced";const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+"T17:00:00Z":value);return isNaN(d)?"Date to be announced":dateFormat.format(d)};
@@ -98,7 +139,7 @@
     return '<article class="series-card"><a class="card-link" href="'+seriesLink(s)+'"><div class="card-art theme-'+safe(s.theme)+(s.id==="eighteenth-record"?" portrait-art":"")+'"><img src="'+safe(s.card)+'" alt="'+safe(s.title)+' artwork" loading="lazy"><span class="card-status '+(episodes(s).length?'live':'')+'">'+(episodes(s).some(recentRelease)?'NEW EPISODE':episodes(s).length?'WATCH NOW':'AWAITING RELEASE')+'</span><span class="card-play" aria-hidden="true">▶</span></div></a><div class="card-details"><a href="'+seriesLink(s)+'"><h3>'+safe(s.title)+'</h3><div class="studio-label">'+safe(studio(s))+' Original</div><p>'+safe(s.genre)+' · '+count(s)+'</p></a>'+saveButton(s,true)+'</div></article>';
   }
   function episodeTile(s,e){
-    return '<a class="episode-tile" href="'+watchLink(s,e)+'"><div class="episode-thumb"><img src="'+safe(imageFor(s,e))+'" alt="" loading="lazy"><span class="play-circle"><span class="play"></span></span>'+(recentRelease(e)&&!e.isTrailer?'<span class="new-episode-badge">NEW</span>':'')+'</div><div class="episode-info"><div class="episode-label">'+safe(s.title)+' · '+(e.isTrailer?'TRAILER':e.isBonus?'BONUS':'EP '+e.number)+'</div><h3>'+safe(e.title)+'</h3><p>'+safe(e.duration)+' · '+safe(studio(s))+'</p></div></a>';
+    return '<a class="episode-tile" href="'+watchLink(s,e)+'"><div class="episode-thumb"><img src="'+safe(imageFor(s,e))+'" alt="" loading="lazy"><span class="play-circle"><span class="play"></span></span>'+(recentRelease(e)&&!e.isTrailer?'<span class="new-episode-badge">NEW</span>':'')+'</div><div class="episode-info"><div class="episode-label">'+safe(s.title)+' · '+(e.isTrailer?'TRAILER':e.isBonus?'BONUS':'EP '+e.number)+'</div><h3>'+safe(e.title)+'</h3><p>'+(e.duration?safe(e.duration)+' · ':"")+safe(studio(s))+'</p></div></a>';
   }
   function episodeRow(s,e,current=false){
     return '<a class="episode-row '+(current?'current':'')+'" href="'+watchLink(s,e)+'" '+(current?'aria-current="page"':'')+'><img src="'+safe(imageFor(s,e))+'" alt=""><div><small>'+safe(label(e).toUpperCase())+'</small><h3>'+safe(e.title)+'</h3><p>'+safe(e.synopsis)+'</p></div><div class="episode-end">'+safe(e.duration)+(recordFor(s,e)?.completed?' <span class="watched-check" title="Watched">✓</span>':'<span class="play"></span>')+'</div></a>';
@@ -231,7 +272,7 @@
     const group=e.isTrailer?trailers(s):e.isBonus?extras(s):episodes(s),i=group.findIndex(v=>String(v.number)===String(e.number)),prev=group[i-1],next=group[i+1];
     const r=recordFor(s,e),percent=r?Math.min(100,Math.max(0,r.seconds/r.duration*100||0)):0;
     const player=playing?iframe(s,e):'<div class="video-placeholder" style="--poster:url(\''+safe(s.poster)+'\')"><button class="primary" data-action="play-video"><span class="play"></span>Play '+safe(label(e).toLowerCase())+'</button>'+(resumeAt(s,e)?'<span class="resume-hint">Resume at '+durationLabel(resumeAt(s,e))+'</span>':'')+'</div>';
-    return '<div class="content watch-page"><a class="back" href="'+seriesLink(s)+'">← '+safe(s.title)+'</a><div class="watch-layout"><div><div class="video-area" id="videoArea"><div class="video-frame">'+player+'</div></div><div class="watch-controls"><button class="secondary" data-action="episode" '+(prev?'data-destination="'+watchLink(s,prev)+'"':'disabled')+'>↑ Previous</button><button class="secondary" data-action="next-episode" '+(next?'data-destination="'+watchLink(s,next)+'"':'disabled')+'>Next '+(e.isBonus?'video':'episode')+' ↓</button></div><div class="current-progress-track"><span id="currentProgress" style="width:'+percent+'%"></span></div><p class="playback-status" id="playbackStatus">'+(r?.completed?'Watched':resumeAt(s,e)?'Saved position · '+durationLabel(resumeAt(s,e)):'Progress is saved on this device during playback.')+'</p>'+(!e.isBonus&&!e.isTrailer?upNext(s,e):'')+'<p class="privacy-note">Videos are hosted by YouTube. Press Play to load the embedded player. If playback is unavailable, open the video on YouTube.</p></div><div class="watch-info"><div class="eyebrow">'+safe(studio(s))+' · '+safe(s.title)+' · '+safe(label(e))+'</div><h1>'+safe(e.title)+'</h1><div class="meta">'+safe(e.duration)+'<span class="dot"></span>'+safe(s.genre)+'</div><p>'+safe(e.synopsis)+'</p><div class="buttons">'+saveButton(s)+shareButton(s,e)+'<a class="secondary" href="'+(e.isTrailer?seriesLink(s):feedLink(s,e))+'">'+(e.isTrailer?'Series details':'Open feed →')+'</a></div><a class="youtube-link" href="https://www.youtube.com/watch?v='+e.youtubeId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a><h2>All episodes</h2><div class="episode-list">'+episodes(s).map(ep=>episodeRow(s,ep,ep===e)).join("")+'</div>'+(extras(s).length?'<h2>Bonus videos</h2><div class="episode-list">'+extras(s).map(ep=>episodeRow(s,ep,ep===e)).join("")+'</div>':'')+'</div></div></div>';
+    return '<div class="content watch-page"><a class="back" href="'+seriesLink(s)+'">← '+safe(s.title)+'</a><div class="watch-layout"><div><div class="video-area" id="videoArea"><div class="video-frame">'+player+'</div></div><div class="watch-controls"><button class="secondary" data-action="episode" '+(prev?'data-destination="'+watchLink(s,prev)+'"':'disabled')+'>↑ Previous</button><button class="secondary" data-action="next-episode" '+(next?'data-destination="'+watchLink(s,next)+'"':'disabled')+'>Next '+(e.isBonus?'video':'episode')+' ↓</button></div><div class="current-progress-track"><span id="currentProgress" style="width:'+percent+'%"></span></div><p class="playback-status" id="playbackStatus">'+(r?.completed?'Watched':resumeAt(s,e)?'Saved position · '+durationLabel(resumeAt(s,e)):'Progress is saved on this device during playback.')+'</p>'+(!e.isBonus&&!e.isTrailer?upNext(s,e):'')+'<p class="privacy-note">Videos are hosted by YouTube. Press Play to load the embedded player. If playback is unavailable, open the video on YouTube.</p></div><div class="watch-info"><div class="eyebrow">'+safe(studio(s))+' · '+safe(s.title)+' · '+safe(label(e))+'</div><h1>'+safe(e.title)+'</h1><div class="meta">'+(e.duration?safe(e.duration)+'<span class="dot"></span>':"")+safe(s.genre)+'</div><p>'+safe(e.synopsis)+'</p><div class="buttons">'+saveButton(s)+shareButton(s,e)+'<a class="secondary" href="'+(e.isTrailer?seriesLink(s):feedLink(s,e))+'">'+(e.isTrailer?'Series details':'Open feed →')+'</a></div><a class="youtube-link" href="https://www.youtube.com/watch?v='+e.youtubeId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a><h2>All episodes</h2><div class="episode-list">'+episodes(s).map(ep=>episodeRow(s,ep,ep===e)).join("")+'</div>'+(extras(s).length?'<h2>Bonus videos</h2><div class="episode-list">'+extras(s).map(ep=>episodeRow(s,ep,ep===e)).join("")+'</div>':'')+'</div></div></div>';
   }
   function feedPlaceholder(s,e,i){return '<div class="feed-poster" style="--poster:url(\''+safe(s.poster)+'\')"><button class="feed-play" data-action="feed-play" data-index="'+i+'" aria-label="Play '+safe(s.title)+' '+safe(label(e))+'"><span class="play"></span></button></div>'}
   function feedCard(item,i){const{s,e}=item;return '<article class="feed-card" data-feed-index="'+i+'" aria-label="'+safe(s.title+" "+label(e))+'"><div class="feed-card-stage"><div class="feed-screen" id="feedScreen'+i+'">'+feedPlaceholder(s,e,i)+'</div></div><div class="feed-card-caption"><div><div class="studio-label">'+safe(studio(s))+' · '+safe(label(e))+'</div><h2>'+safe(s.title)+'</h2><p>'+safe(e.title)+'</p></div>'+saveButton(s,true)+'</div></article>'}
@@ -277,7 +318,7 @@
     }
   }
   function schedule(){
-    return '<div class="content"><div class="page-intro"><h1>Release schedule</h1><p>Dates follow official YouTube releases in Eastern time. Episodes appear here after their public links are confirmed.</p></div>'+section("Coming soon",'<div class="release-grid">'+releases.map(scheduleCard).join("")+'</div>')+
+    return '<div class="content"><div class="page-intro"><h1>Release schedule</h1><p>Dates follow official YouTube releases in Eastern time. Marked public episodes are synced when available.</p></div>'+section("Coming soon",'<div class="release-grid">'+releases.map(scheduleCard).join("")+'</div>')+
       section("Recently released",'<div class="release-history">'+feedItems.map(({s,e})=>'<a class="history-row" href="'+watchLink(s,e)+'"><div class="history-date">'+safe(dateText(e.publishedAt))+'</div><img src="'+safe(imageFor(s,e))+'" alt=""><div><span class="studio-label">'+safe(studio(s))+' · '+safe(label(e))+'</span><h3>'+safe(s.title)+'</h3><p>'+safe(e.title)+'</p></div><span class="history-watch">Watch ▶</span></a>').join("")+'</div>')+'</div>';
   }
   function feedback(){
@@ -388,6 +429,18 @@
   }
   setInterval(refreshReleaseDay,60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshReleaseDay()});
+  let syncInProgress=false;
+  const safeSyncRoute=()=>!location.hash||["#home","#schedule","#series","#my-list"].includes(location.hash)||location.hash.startsWith("#series/")||location.hash.startsWith("#studio/");
+  async function refreshPublicEpisodes(){
+    if(syncInProgress||document.hidden||searchDialog?.open||installDialog?.open||!safeSyncRoute())return;
+    syncInProgress=true;
+    try{
+      const remote=await loadSnapshot();
+      if(safeSyncRoute()&&mergeSnapshot(remote))route(true);
+    }finally{syncInProgress=false}
+  }
+  setInterval(refreshPublicEpisodes,5*60*1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshPublicEpisodes()});
   window.addEventListener("hashchange",()=>route());
   window.addEventListener("pagehide",()=>{if(tracking&&!tracking.ended)capture(tracking)});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&tracking&&!tracking.ended)capture(tracking)});

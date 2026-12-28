@@ -1,4 +1,4 @@
-# AFTERFRAME — Streaming web app (V6 launch update)
+# AFTERFRAME — Streaming web app (V8 YouTube sync)
 
 A static, responsive app using HTML, CSS, JavaScript and official YouTube embeds. No API key, database, paid server, build process or npm installation is required.
 
@@ -31,7 +31,7 @@ The two initial public YouTube uploads were retrieved from the connected AfterFr
 
 ## Release calendar
 
-Edit the `upcoming` array near the top of `catalogue.js`. The confirmed schedule is Gilded Lies Episode 3 and The Eighteenth Record premiere on December 28, 2026, and the next episode of The Popularity Game on December 30, 2026 (all Eastern time). Keep `date: null` until a date is confirmed; set an ISO date such as `"2027-01-15"` only when officially announced. The app sorts confirmed dates chronologically, displays Tomorrow / Scheduled today, and flags past dates whose public video links are still pending. The status uses Toronto local time, including daylight saving, and updates on the open home/schedule pages. Once the corresponding episode number is added to the public catalogue, its scheduled card automatically disappears and the episode appears in the published release history. Dates alone never make an unverified video playable. Add the real public YouTube video ID in the relevant show's episodes list once it goes live, then commit to main. The site does not yet automatically retrieve new uploads.
+Edit the `upcoming` array near the top of `catalogue.js`. The confirmed schedule is Gilded Lies Episode 3 and The Eighteenth Record premiere on December 28, 2026, and the next episode of The Popularity Game on December 30, 2026 (all Eastern time). Keep `date: null` until a date is confirmed; set an ISO date such as `"2027-01-15"` only when officially announced. The app sorts confirmed dates chronologically, displays Tomorrow / Scheduled today, and flags past dates whose public video links are still pending. The status uses Toronto local time, including daylight saving, and updates on the open home/schedule pages. Once the corresponding episode number is added to the public catalogue, its scheduled card automatically disappears and the episode appears in the published release history. Dates alone never make an unverified video playable. Add the real public YouTube video ID in the relevant show's episodes list once it goes live, then commit to main. V8 can retrieve marked public uploads using the separate GitHub Actions episode feed.
 
 ## Local preview
 
@@ -70,3 +70,48 @@ Official GitHub Pages setup documentation: https://docs.github.com/en/pages/gett
 - On a phone and desktop, test the opening animation, episode playback, progress saving and resume, next episode, share links, schedule and app installation. If an embed is blocked, use the official YouTube link.
 - Confirm Westbridge High is correct, Gilded Lies remains credited to Plot Twist Studios, and unannounced release dates remain TBA. Add only public episode and trailer links you have permission to feature.
 - Verify the Netlify free usage allowance and keep GitHub Pages available as a backup. Watch history on the old GitHub Pages address does not transfer to the new Netlify address.
+
+## V8 — Automatic YouTube episode synchronization
+
+The production app reads a public JSON snapshot from the repository's separate
+`afterframe-episode-feed` branch. GitHub Actions checks official AFTERFRAME and
+Plot Twist Studios public upload feeds twice an hour, only commits new data when
+needed, and never modifies main, artwork, or website files. This avoids production
+deploys for episode changes when Netlify branch deploys are disabled (the default).
+The app reads the new data on launch; when browsing non-playback pages, it refreshes
+every five minutes and on returning to the tab. The manually maintained catalogue
+always takes precedence. If the feed is unavailable, the app uses its last cached
+snapshot and built-in episodes.
+
+**One-time setup**: upload the V8 app update files inside `afterframe/`. In the
+repository root, create `.github/workflows/afterframe-sync.yml` with the supplied
+workflow and commit to main. Under Actions → AFTERFRAME YouTube Sync, click
+Run workflow for main. The first successful run creates the data branch. Check
+that GitHub's Actions tab shows a successful run. No API key or login credentials
+are required by the automation; it uses the workflow's repository-scoped token.
+Do not enable production deployments for the data branch.
+
+**Every new episode**: place one exact marker on its own line near the start of
+the YouTube description. Keep your own attention-grabbing title and other text.
+Only add this marker to actual full episodes that you intend to make public, not
+trailers, clips or bonus videos.
+
+```
+AFTERFRAME_EPISODE: gilded-lies/3
+AFTERFRAME_EPISODE: eighteenth-record/1
+AFTERFRAME_EPISODE: popularity-game/3
+```
+
+Use the corresponding single line per episode, increasing its number for later
+episodes. The Apartment 407 slug is `apartment-407`. The marker is visible in the
+public video description. The workflow never reads private YouTube Studio data.
+It verifies channel identity, validates IDs, ignores duplicate/conflicting markers,
+honors announced release days, and stores the public title and publication time.
+Video duration is not fabricated when the feed does not include it. Public
+premieres may appear in a feed before their playback begins, so YouTube's own
+player controls availability. Feed updates and GitHub scheduled runs can be delayed;
+the site does not promise an exact minute. If GitHub disables scheduled workflows
+after inactivity, re-enable them in Actions. If a previously public episode is
+later removed or made private, add the video ID to `syncExcludedVideoIds` in
+catalogue.js and run the workflow again (the exclusion also takes effect in the
+app after redeploy). Do not remove the data branch.

@@ -2,6 +2,11 @@
    Update a show's description, artwork or episodes and save this file to your GitHub repo. */
 window.AFTERFRAME = {
   publicUrl: "https://watchafterframe.netlify.app/",
+  // Public data branch written by the GitHub Actions YouTube sync workflow.
+  // Only marked public uploads are added; manual catalogue entries take precedence.
+  episodeFeed: "https://raw.githubusercontent.com/Yourhaze89/AfterFrame/afterframe-episode-feed/episodes.json",
+  syncNotBefore: "2026-12-27",
+  syncExcludedVideoIds: [],
   // Set to { youtubeId: "VALID_VIDEO_ID" } after uploading the app launch trailer publicly.
   appTrailer: null,
   channel: "https://www.youtube.com/@afterframeoriginal",
