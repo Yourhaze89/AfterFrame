@@ -1,6 +1,12 @@
-# AFTERFRAME — Streaming web app (V4 dynamic intro and partner series)
+# AFTERFRAME — Streaming web app (V5 streaming discovery upgrade)
 
 A static, responsive app using HTML, CSS, JavaScript and official YouTube embeds. No API key, database, paid server, build process or npm installation is required.
+
+## Update the existing AFTERFRAME site (recommended)
+
+The live project is already published from the main branch of the AfterFrame repository, with the app files inside its `afterframe/` directory. Open that directory in GitHub first. Extract the small V5 GitHub update ZIP and upload its contents **into that existing directory** using Add file → Upload files. Commit the changes. The new files replace the old versions; keep the existing assets folder. GitHub Pages redeploys on commit. Open the existing website and refresh after the build succeeds.
+
+The update includes `index.html`, `app.js`, `catalogue.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, and this README. For a brand-new repository, upload the full package including its assets.
 
 ## Publish with GitHub Pages for free
 
@@ -16,12 +22,16 @@ A static, responsive app using HTML, CSS, JavaScript and official YouTube embeds
 Open `catalogue.js` in GitHub and click the pencil icon to edit. Inside the desired show's `episodes` list, add or update an entry:
 
 ```js
-{ number: 3, title: "Your episode title", synopsis: "A short episode description.", youtubeId: "YOUR_11_CHARACTER_ID", duration: "1:30" }
+{ number: 3, title: "Your episode title", synopsis: "A short episode description.", youtubeId: "YOUR_11_CHARACTER_ID", duration: "1:30", publishedAt: "YYYY-MM-DDTHH:MM:SSZ" }
 ```
 
 Replace the placeholder with the actual 11-character ID from the public YouTube watch or Shorts URL. Add a comma between entries. Never include private or unlisted links without intentionally making them publicly discoverable. Commit your changes to the branch used by Pages. New episodes appear without changing the interface. To replace posters, upload a new image to `assets/` and adjust its path in `catalogue.js`.
 
 The two initial public YouTube uploads were retrieved from the connected AfterFrame channel on December 27, 2026. Episode numbering follows upload order. Gilded Lies is a Plot Twist Studios Original. Two full-length public uploads from its official channel are linked as episodes 1 and 2 (by upload chronology and the earlier release schedule). The 43-second public clip is listed separately under Bonus videos. The Eighteenth Record and Who Lived in Apartment 407? still have no public episodes linked. Series descriptions are editorial summaries. The artwork is taken from the creator's existing artwork. Check that you have the rights to publicly distribute all included assets before publishing.
+
+## Release calendar
+
+Edit the `upcoming` array near the top of `catalogue.js`. Keep `date: null` until a date is confirmed; set it to an actual ISO date such as `"2027-01-15"` only when officially announced. Remove the upcoming entry after the corresponding episode is added to the public catalogue. The calendar lists published uploads using their actual dates (Eastern time) and does not automatically retrieve new uploads.
 
 ## Local preview
 
@@ -31,12 +41,16 @@ You can open `index.html` directly in a web browser to preview the catalogue. Em
 
 - Original magenta-to-coral film-strip monogram and cinematic midnight-purple design.
 - Seven-second cinematic animated intro on opening, using a fresh original cinematic sting. It starts muted to respect browser autoplay policies. Tap Sound on to restart and hear the full intro; tap Skip intro to go straight to the catalogue. The intro is skipped for visitors with reduced-motion preferences. The alternate standalone intros use the creator’s supplied original soundtrack; confirm rights before sharing those publicly.
-- Mobile/desktop browsing, series pages, search, genre filters and vertical episode player.
+- Automatic, pausable featured-series carousel; responsive mobile/desktop browsing, series pages, search and studio/genre filters.
+- Dedicated vertically scroll-snapping drama feed for public episodes and bonus videos. Only the selected video loads when Play is pressed; navigating to another item removes the previous player.
+- Separate AFTERFRAME Originals and Plot Twist Studios collections, published release history and TBA upcoming schedule.
+- Subtle page/card transitions respect reduced-motion preferences.
+- Prominent install button uses the browser's PWA installation prompt when available and shows manual installation instructions otherwise.
 - My List and recently opened episodes are stored locally on each device. No accounts, synced watch history, or individual viewing analytics.
 - Episode switching uses previous/next controls. On touch devices, swipe vertically over the episode controls to change episodes. YouTube keeps its own native player and gestures.
 - Install from Chrome/Edge when available; on iPhone/iPad use Safari's Share → Add to Home Screen. The service worker caches the app and artwork for offline browsing. Video playback still requires Internet access.
 - GitHub Pages hosts the static app; YouTube streams the videos with its own availability, ads and embedding rules. The no-cookie embed loads only when a viewer presses Play; YouTube may still process viewer information.
 - No direct video uploads, payments, login, or server-side storage.
-- If you make substantial changes to the offline assets later, update CACHE in sw.js to a new version (e.g., afterframe-v2).
+- If you make substantial changes to the offline assets later, update CACHE in sw.js to a new version (e.g., afterframe-v6).
 
 Official GitHub Pages setup documentation: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site

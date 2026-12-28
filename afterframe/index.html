@@ -30,26 +30,36 @@
 <header class="topbar">
   <a class="brand" href="#home" aria-label="AFTERFRAME home"><img class="brandmark" src="./assets/icon-192.png" alt=""><span>AFTER<b>FRAME</b></span></a>
   <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#home" data-nav="home">Home</a><a href="#series" data-nav="series">Explore</a><a href="#my-list" data-nav="my-list">My List</a>
+    <a href="#home" data-nav="home">Home</a><a href="#series" data-nav="series">Explore</a><a href="#feed" data-nav="feed">Drama Feed</a><a href="#schedule" data-nav="schedule">Schedule</a><a href="#my-list" data-nav="my-list">My List</a>
   </nav>
   <div class="top-actions">
     <button class="search-button icon-button" data-action="search" aria-label="Search series"><span class="search-icon"></span><span class="search-label">Search</span></button>
-    <a class="channel-link" href="https://www.youtube.com/@afterframeoriginal" target="_blank" rel="noopener noreferrer"><span class="youtube-mark">▶</span><span> YouTube</span><span class="external">↗</span></a>
+    <button class="install-cta" data-action="install"><span class="install-icon" aria-hidden="true">⇩</span><span class="install-label">Install app</span></button>
   </div>
 </header>
 <main id="main" tabindex="-1"></main>
 <footer class="footer">
   <a class="brand small" href="#home"><img class="brandmark" src="./assets/icon-192.png" alt=""><span>AFTER<b>FRAME</b></span></a>
   <span>Every story has another side.</span>
-  <div><button class="text-button" data-action="install" hidden id="installButton">Install app</button><a href="https://www.youtube.com/@afterframeoriginal" target="_blank" rel="noopener noreferrer">Official channel ↗</a></div>
+  <div><button class="text-button" data-action="install" id="installButton">Install app</button><a href="https://www.youtube.com/@afterframeoriginal" target="_blank" rel="noopener noreferrer">Official channel ↗</a></div>
 </footer>
 <nav class="bottom-nav" aria-label="Mobile navigation">
-  <a href="#home" data-nav="home"><span class="nav-icon">⌂</span>Home</a><a href="#series" data-nav="series"><span class="nav-icon">▦</span>Explore</a><button data-action="search"><span class="search-icon"></span>Search</button><a href="#my-list" data-nav="my-list"><span class="nav-icon">♡</span>My List</a>
+  <a href="#home" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
+  <a href="#series" data-nav="series"><span class="nav-icon" aria-hidden="true">▦</span>Explore</a>
+  <a href="#feed" data-nav="feed"><span class="nav-icon feed-nav-icon" aria-hidden="true">▶</span>Feed</a>
+  <a href="#schedule" data-nav="schedule"><span class="nav-icon schedule-nav-icon" aria-hidden="true">▣</span>Schedule</a>
+  <a href="#my-list" data-nav="my-list"><span class="nav-icon" aria-hidden="true">♡</span>My List</a>
 </nav>
 <dialog id="searchDialog" class="search-dialog">
   <div class="dialog-head"><h2>Search</h2><button class="icon-button close-button" data-action="close-search" aria-label="Close search">×</button></div>
   <input type="search" id="searchInput" placeholder="Search for a series..." autocomplete="off" aria-label="Search series">
   <div id="searchResults" aria-live="polite"></div>
+</dialog>
+<dialog id="installDialog" class="search-dialog install-dialog">
+  <div class="dialog-head"><h2>Install AFTERFRAME</h2><button class="icon-button close-button" data-action="close-install" aria-label="Close installation instructions">×</button></div>
+  <div class="install-dialog-brand"><img src="./assets/icon-192.png" alt="AFTERFRAME logo"><div><strong>AFTERFRAME</strong><p>Watch directly from your home screen.</p></div></div>
+  <div id="installInstructions"></div>
+  <button class="secondary full-width" data-action="close-install">Got it</button>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><style>.splash{display:none!important}</style><p class="notice">AFTERFRAME requires JavaScript. You can still <a href="https://www.youtube.com/@afterframeoriginal">watch on YouTube</a>.</p></noscript>

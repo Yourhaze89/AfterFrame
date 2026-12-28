@@ -2,13 +2,21 @@
    Update a show's description, artwork or episodes and save this file to your GitHub repo. */
 window.AFTERFRAME = {
   channel: "https://www.youtube.com/@afterframeoriginal",
+  // Add confirmed ISO dates (YYYY-MM-DD) when announced. null displays "Date to be announced".
+  // Remove an entry when corresponding public episodes are added below.
+  upcoming: [
+    { seriesId: "popularity-game", title: "Next episode", date: null },
+    { seriesId: "gilded-lies", title: "Episode 3: The Other Woman", date: null },
+    { seriesId: "eighteenth-record", title: "Series premiere", date: null },
+    { seriesId: "apartment-407", title: "Streaming release", date: null }
+  ],
   series: [
     {
       id: "popularity-game",
       studio: "AFTERFRAME",
       title: "The Popularity Game",
       genre: "Teen drama",
-      description: "At Oakridge High, popularity is power. A new girl challenges the school's social hierarchy, and every rivalry threatens to expose another secret.",
+      description: "At Westbridge High, popularity is power. A new girl challenges the school's social hierarchy, and every rivalry threatens to expose another secret.",
       hero: "assets/hero.webp",
       poster: "assets/popularity.webp",
       card: "assets/hero.webp",

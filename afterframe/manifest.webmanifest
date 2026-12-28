@@ -1,7 +1,7 @@
 {
-  "name": "AFTERFRAME — Original Series",
+  "name": "AFTERFRAME \u2014 Original Series",
   "short_name": "AFTERFRAME",
-  "description": "Watch original short-form drama series.",
+  "description": "Watch original short-form dramas from AFTERFRAME and Plot Twist Studios.",
   "id": "./",
   "start_url": "./#home",
   "scope": "./",
@@ -9,7 +9,46 @@
   "background_color": "#100719",
   "theme_color": "#100719",
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "entertainment"
+  ],
+  "shortcuts": [
+    {
+      "name": "Drama Feed",
+      "short_name": "Feed",
+      "url": "./#feed",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Release Schedule",
+      "short_name": "Schedule",
+      "url": "./#schedule",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
