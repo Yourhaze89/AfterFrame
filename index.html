@@ -1,73 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100719">
-<meta name="description" content="Watch AFTERFRAME's original short-form dramas. Every story has another side.">
-<title>AFTERFRAME — Original short-form dramas</title>
-<meta property="og:title" content="AFTERFRAME — Every story has another side">
-<meta property="og:description" content="Discover original microdramas, swipe through episodes, and continue watching on your device.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://watchafterframe.netlify.app/">
-<meta property="og:image" content="https://watchafterframe.netlify.app/assets/hero.webp">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./assets/icon-192.png">
-<link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./styles.css">
-<script defer src="./catalogue.js"></script>
-<script defer src="./app.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AFTERFRAME</title>
+  <script>
+    window.location.replace(
+      "./afterframe/" + window.location.search + window.location.hash
+    );
+  </script>
 </head>
 <body>
-<div id="splash" class="splash" role="region" aria-label="AFTERFRAME opening animation">
-  <div class="splash-inner">
-    <img src="./assets/icon-512.png" alt="" class="splash-logo">
-    <div class="splash-wordmark">AFTER<b>FRAME</b></div><div class="splash-sub">ORIGINALS</div>
-    <div class="splash-progress"><span></span></div>
-  </div>
-  <video id="splashVideo" class="splash-video" muted playsinline preload="auto" aria-label="AFTERFRAME animated logo"></video>
-  <div class="splash-controls">
-    <button id="splashSound" class="secondary" type="button" aria-pressed="false">Sound on</button>
-    <button id="splashSkip" class="secondary" type="button">Skip intro →</button>
-  </div>
-</div>
-<a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
-  <a class="brand" href="#home" aria-label="AFTERFRAME home"><img class="brandmark" src="./assets/icon-192.png" alt=""><span>AFTER<b>FRAME</b></span></a>
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#home" data-nav="home">Home</a><a href="#series" data-nav="series">Explore</a><a href="#feed" data-nav="feed">Drama Feed</a><a href="#schedule" data-nav="schedule">Schedule</a><a href="#my-list" data-nav="my-list">My List</a>
-  </nav>
-  <div class="top-actions">
-    <button class="search-button icon-button" data-action="search" aria-label="Search series"><span class="search-icon"></span><span class="search-label">Search</span></button>
-    <button class="install-cta" data-action="install"><span class="install-icon" aria-hidden="true">⇩</span><span class="install-label">Install app</span></button>
-  </div>
-</header>
-<main id="main" tabindex="-1"></main>
-<footer class="footer">
-  <a class="brand small" href="#home"><img class="brandmark" src="./assets/icon-192.png" alt=""><span>AFTER<b>FRAME</b></span></a>
-  <span>Every story has another side.</span>
-  <div><button class="text-button" data-action="install" id="installButton">Install app</button><a href="#feedback">Feedback &amp; privacy</a><a href="https://www.youtube.com/@afterframeoriginal" target="_blank" rel="noopener noreferrer">Official channel ↗</a></div>
-</footer>
-<nav class="bottom-nav" aria-label="Mobile navigation">
-  <a href="#home" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
-  <a href="#series" data-nav="series"><span class="nav-icon" aria-hidden="true">▦</span>Explore</a>
-  <a href="#feed" data-nav="feed"><span class="nav-icon feed-nav-icon" aria-hidden="true">▶</span>Feed</a>
-  <a href="#schedule" data-nav="schedule"><span class="nav-icon schedule-nav-icon" aria-hidden="true">▣</span>Schedule</a>
-  <a href="#my-list" data-nav="my-list"><span class="nav-icon" aria-hidden="true">♡</span>My List</a>
-</nav>
-<dialog id="searchDialog" class="search-dialog">
-  <div class="dialog-head"><h2>Search</h2><button class="icon-button close-button" data-action="close-search" aria-label="Close search">×</button></div>
-  <input type="search" id="searchInput" placeholder="Search for a series..." autocomplete="off" aria-label="Search series">
-  <div id="searchResults" aria-live="polite"></div>
-</dialog>
-<dialog id="installDialog" class="search-dialog install-dialog">
-  <div class="dialog-head"><h2>Install AFTERFRAME</h2><button class="icon-button close-button" data-action="close-install" aria-label="Close installation instructions">×</button></div>
-  <div class="install-dialog-brand"><img src="./assets/icon-192.png" alt="AFTERFRAME logo"><div><strong>AFTERFRAME</strong><p>Watch directly from your home screen.</p></div></div>
-  <div id="installInstructions"></div>
-  <button class="secondary full-width" data-action="close-install">Got it</button>
-</dialog>
-<div id="toast" role="status" aria-live="polite"></div>
-<noscript><style>.splash{display:none!important}</style><p class="notice">AFTERFRAME requires JavaScript. You can still <a href="https://www.youtube.com/@afterframeoriginal">watch on YouTube</a>.</p></noscript>
+  <p>Opening AFTERFRAME...</p>
+  <a href="./afterframe/">Continue to AFTERFRAME</a>
 </body>
 </html>
